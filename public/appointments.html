@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClinicCloud - Appointments</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="logo">
+        <i class="fas fa-clinic-medical"></i>
+        <span>ClinicCloud</span>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+          <li><a href="patients.html"><i class="fas fa-user-injured"></i> Patients</a></li>
+          <li class="active"><a href="appointments.html"><i class="fas fa-calendar-check"></i> Appointments</a></li>
+          <li><a href="prescriptions.html"><i class="fas fa-prescription-bottle-alt"></i> Prescriptions</a></li>
+        </ul>
+      </nav>
+      <div class="user-profile">
+
+        <div>
+          <span class="username">Dr. Smith</span>
+          <a href="#" id="logout-btn">Logout</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header>
+        <h1>Appointments</h1>
+        <div class="header-actions">
+          <div class="search-bar">
+            <input type="text" id="appointment-search" placeholder="Search appointments...">
+            <button><i class="fas fa-search"></i></button>
+          </div>
+          <button id="add-appointment-btn" class="btn-primary">
+            <i class="fas fa-plus"></i> Schedule Appointment
+          </button>
+        </div>
+      </header>
+
+      <div class="calendar-view">
+        <div class="calendar-header">
+          <button id="prev-week"><i class="fas fa-chevron-left"></i></button>
+          <h2 id="current-week">Week of May 1, 2023</h2>
+          <button id="next-week"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div class="week-days" id="week-days">
+          </div>
+        <div class="time-slots" id="time-slots">
+          </div>
+      </div>
+
+      <div class="appointments-list-container">
+        <h2>Upcoming Appointments</h2>
+        <table id="appointments-table">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Patient</th>
+              <th>Reason</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="appointments-list">
+            </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <div id="appointment-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal">&times;</span>
+      <h2 id="appointment-modal-title">Schedule New Appointment</h2>
+      <form id="appointment-form">
+        <input type="hidden" id="appointment-id">
+        <div class="form-group staff-only">
+          <label for="appointment-patient">Patient*</label>
+          <select id="appointment-patient" name="patientId"> 
+            <option value="">Select Patient</option>
+            </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="appointment-date">Date*</label>
+            <input type="date" id="appointment-date" name="date" required>
+          </div>
+          <div class="form-group">
+            <label for="appointment-time">Time*</label>
+            <select id="appointment-time" name="time" required>
+              <option value="">Select Time</option>
+              </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="appointment-reason">Reason*</label>
+          <input type="text" id="appointment-reason" name="reason" required>
+        </div>
+        <div class="form-group">
+          <label for="appointment-notes">Notes</label>
+          <textarea id="appointment-notes" name="notes" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="appointment-status">Status*</label>
+          <select id="appointment-status" name="status" required>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Cancelled">Cancelled</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="send-reminder"> Send email reminder
+          </label>
+        </div>
+        <button type="submit" class="btn-primary">Save Appointment</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/appointments.js"></script>
+</body>
+</html>

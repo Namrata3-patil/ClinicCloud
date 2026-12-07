@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // USERS collection
+    match /users/{userId} {
+      // A user may create and manage their own profile. Staff (doctor) may read/update any.
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow read, update: if request.auth != null &&
+        (request.auth.uid == userId || request.auth.token.email == "doctor@clinic.com");
+      allow delete: if false;
+    }
+
+    // PATIENTS collection
+    match /patients/{patientId} {
+      // Patient may read/write their own patient doc. Doctor may read/write all patient docs.
+      allow read: if request.auth != null &&
+        (request.auth.uid == patientId || request.auth.token.email == "doctor@clinic.com");
+
+      allow create, update: if request.auth != null &&
+        (request.auth.token.email == "doctor@clinic.com" || request.auth.uid == patientId);
+
+      allow delete: if false;
+    }
+
+    // APPOINTMENTS collection
+    match /appointments/{appointmentId} {
+      // read: patient owner or staff (doctor)
+      allow read: if request.auth != null &&
+        (request.auth.uid == resource.data.uid || request.auth.token.email == "doctor@clinic.com");
+
+      // create: staff can create any; patient can create only for themselves (uid must equal request.auth.uid)
+      allow create: if request.auth != null &&
+        (request.auth.token.email == "doctor@clinic.com" ||
+         request.auth.uid == request.resource.data.uid);
+
+      // update/delete: staff OR the appointment owner (patient) can update/delete their own appointment
+      allow update, delete: if request.auth != null &&
+        (request.auth.token.email == "doctor@clinic.com" ||
+         request.auth.uid == resource.data.uid);
+    }  // SLOTS collection (used by client-side transaction to reserve a slot atomically)
+  match /slots/{slotId} {
+    // allow read to authenticated users (optional: tighten if desired)
+    allow read: if request.auth != null;
+
+    // allow create if:
+    // - doctor (staff) OR
+    // - the creator is the same user as the slot's uid field in the request
+    allow create: if request.auth != null &&
+      (request.auth.token.email == "doctor@clinic.com" ||
+       request.auth.uid == request.resource.data.uid);
+
+    // allow update/delete only for staff (or your admin users)
+    allow update, delete: if request.auth != null &&
+      request.auth.token.email == "doctor@clinic.com";
+  }
+
+
+    // PRESCRIPTIONS collection
+    match /prescriptions/{prescriptionId} {
+      allow read: if request.auth != null &&
+        (request.auth.uid == resource.data.uid || request.auth.token.email == "doctor@clinic.com");
+      allow create, update, delete: if request.auth != null &&
+        request.auth.token.email == "doctor@clinic.com";
+    }
+
+  }
+}

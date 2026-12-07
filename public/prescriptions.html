@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClinicCloud - Prescriptions</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    :root { --brand-blue: #2b6cb0; --muted:#6b7280; --card-bg:#fff; }
+
+    /* ---------- Medbot (kept) ---------- */
+    .medbot-btn { position: fixed; right: 24px; bottom: 24px; z-index: 1200; display:inline-flex; align-items:center; gap:10px;
+      background: linear-gradient(180deg,#2b6cb0,#1e4e8a); color:#fff; border-radius:999px; padding:10px 16px; box-shadow:0 8px 24px rgba(45,55,72,0.18);
+      border:none; cursor:pointer; font-weight:600; }
+    .medbot-badge { background:#fff; color:var(--brand-blue); padding:6px; border-radius:8px; font-weight:700; font-size:12px; }
+    .medbot-panel { position: fixed; right:24px; bottom:84px; width:360px; max-height:70vh; z-index:1199; background:#fff; border-radius:12px;
+      box-shadow:0 12px 40px rgba(11,20,30,0.18); overflow:hidden; display:flex; flex-direction:column; transform:translateY(12px) scale(.98);
+      opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    .medbot-panel.open { transform:translateY(0) scale(1); opacity:1; pointer-events:auto; }
+    .medbot-header { background: linear-gradient(90deg,#2b6cb0,#3b82f6); color:white; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; }
+    .medbot-title { font-weight:700; font-size:14px; display:flex; gap:8px; align-items:center; }
+    .medbot-close { background:rgba(255,255,255,0.12); border:none; color:white; border-radius:6px; padding:6px; cursor:pointer; }
+    .medbot-body { padding:12px; overflow:auto; background:#fbfdff; flex:1; display:flex; flex-direction:column; gap:10px; }
+    .bubble { max-width:85%; padding:10px 12px; border-radius:12px; font-size:13px; line-height:1.25; }
+    .user { align-self:flex-end; background:linear-gradient(180deg,#2b6cb0,#1e4e8a); color:white; }
+    .bot { align-self:flex-start; background:#fff; border:1px solid #e6eef8; color:#1f2937; }
+    .quick-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+    .tab { background:#fff; border:1px solid #e5e7eb; padding:6px 8px; border-radius:6px; font-size:12px; cursor:pointer; }
+    .medbot-input { display:flex; gap:8px; padding:10px; border-top:1px solid #eef2f7; background:#fff; align-items:center; }
+    .medbot-input input { flex:1; padding:10px 12px; border-radius:8px; border:1px solid #e6eef8; font-size:14px; }
+    .medbot-input button { background:var(--brand-blue); color:#fff; padding:8px 12px; border-radius:8px; border:none; font-weight:600; cursor:pointer; }
+
+    @media (max-width:420px){
+      .medbot-panel { right:14px; left:14px; width:auto; bottom:88px; }
+      .medbot-btn { right:14px; bottom:18px; }
+    }
+</style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="logo">
+        <i class="fas fa-clinic-medical"></i>
+        <span>ClinicCloud</span>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+          <li><a href="patients.html"><i class="fas fa-user-injured"></i> Patients</a></li>
+          <li><a href="appointments.html"><i class="fas fa-calendar-check"></i> Appointments</a></li>
+          <li class="active"><a href="prescriptions.html"><i class="fas fa-prescription-bottle-alt"></i> Prescriptions</a></li>
+        </ul>
+      </nav>
+      <div class="user-profile">
+      
+        <div>
+          <span class="username">Dr. Smith</span>
+          <a href="#" id="logout-btn">Logout</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header>
+        <h1>Prescriptions</h1>
+        <div class="header-actions">
+          <div class="search-bar">
+            <input type="text" id="prescription-search" placeholder="Search prescriptions...">
+            <button><i class="fas fa-search"></i></button>
+          </div>
+          <button id="add-prescription-btn" class="btn-primary">
+            <i class="fas fa-plus"></i> Add Prescription
+          </button>
+        </div>
+      </header>
+
+      <div class="prescriptions-table-container">
+        <table id="prescriptions-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Patient</th>
+              <th>Medication</th>
+              <th>Dosage</th>
+              <th>Instructions</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="prescriptions-list">
+            <!-- Prescriptions will be loaded here -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- Prescription Modal -->
+  <div id="prescription-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal">&times;</span>
+      <h2 id="prescription-modal-title">Add New Prescription</h2>
+      <form id="prescription-form">
+        <input type="hidden" id="prescription-id">
+        <div class="form-group">
+          <label for="prescription-patient">Patient*</label>
+          <select id="prescription-patient" required>
+            <option value="">Select Patient</option>
+            <!-- Patients will be loaded here -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="prescription-date">Date*</label>
+          <input type="date" id="prescription-date" required>
+        </div>
+        
+        <div class="medication-container">
+          <div class="medication-item">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="medication-name">Medication*</label>
+                <input type="text" class="medication-name" required>
+              </div>
+              <div class="form-group">
+                <label for="medication-dosage">Dosage*</label>
+                <input type="text" class="medication-dosage" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="medication-instructions">Instructions*</label>
+              <textarea class="medication-instructions" rows="2" required></textarea>
+            </div>
+            <button type="button" class="btn-secondary remove-medication">
+              <i class="fas fa-trash"></i> Remove
+            </button>
+          </div>
+        </div>
+        
+        <button type="button" id="add-medication-btn" class="btn-secondary">
+          <i class="fas fa-plus"></i> Add Another Medication
+        </button>
+        
+        <div class="form-group">
+          <label for="prescription-notes">Additional Notes</label>
+          <textarea id="prescription-notes" rows="3"></textarea>
+        </div>
+        
+        <button type="submit" class="btn-primary">Save Prescription</button>
+      </form>
+    </div>
+  </div>
+   <button class="medbot-btn" id="medbotToggle" aria-expanded="false" aria-controls="medbotPanel" title="Open Medbot">
+    <span class="medbot-badge">🤖</span><span>Medbot</span>
+  </button>
+
+  <div class="medbot-panel" id="medbotPanel" role="dialog" aria-label="Medbot — Prescription Helper" aria-hidden="true">
+    <div class="medbot-header">
+      <div class="medbot-title"><strong>MEDBOT</strong><span style="opacity:.85;font-weight:600;font-size:12px;">— Prescription Helper</span></div>
+      <button class="medbot-close" id="medbotClose">✕</button>
+    </div>
+
+    <div class="medbot-body" id="medbotBody">
+      <div class="quick-tabs" id="quickTabs">
+        <div class="tab" data-msg="What should be the dosage of this prescription?">Dosage</div>
+        <div class="tab" data-msg="Which medicine should be taken in the afternoon?">Afternoon meds</div>
+        <div class="tab" data-msg="How long should this medicine be continued?">Duration</div>
+      </div>
+
+      <div id="conversation" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <div class="medbot-input">
+      <input id="medbotInput" type="text" placeholder="Type a question..." />
+      <button id="medbotSend">Send</button>
+    </div>
+  </div>
+
+ 
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+   <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+  <script src="js/prescriptions.js"></script>
+  <script>
+      (function(){
+      const toggle=document.getElementById("medbotToggle"), panel=document.getElementById("medbotPanel"),
+            closeBtn=document.getElementById("medbotClose"), input=document.getElementById("medbotInput"),
+            send=document.getElementById("medbotSend"), conv=document.getElementById("conversation"),
+            tabs=document.getElementById("quickTabs");
+
+      function addUser(t){ const e=document.createElement("div"); e.className="bubble user"; e.textContent=t; conv.append(e); conv.scrollTop=conv.scrollHeight; }
+      function addBot(t){ const e=document.createElement("div"); e.className="bubble bot"; e.textContent=t; conv.append(e); conv.scrollTop=conv.scrollHeight; }
+
+      function replyFor(t){
+        const q = t.toLowerCase();
+        if(q.includes("dosage")||q.includes("tablet")||q.includes("dose")) setTimeout(()=>addBot("Typical dosage: 1 tablet in the morning and 1 at night with water."), 500);
+        else if(q.includes("afternoon")||q.includes("lunch")) setTimeout(()=>addBot("Take the first tablet from your prescription in the afternoon, and if a syrup is included, take 5 ml with food."),500);
+        else if(q.includes("duration")||q.includes("continue")||q.includes("how long")) setTimeout(()=>addBot("Continue for 5–7 days unless symptoms persist; see your doctor if no improvement in 48–72 hours."),500);
+        else setTimeout(()=>addBot("I don't have a specific answer for that. Try asking about dosage, duration, or afternoon meds."),500);
+      }
+
+      function openPanel(){ panel.classList.add("open"); input.focus(); if(!conv.children.length) addBot("Hi — I'm Medbot. Ask about your prescription or use the tabs."); }
+      function closePanel(){ panel.classList.remove("open"); }
+
+      toggle.onclick = ()=> panel.classList.contains("open")? closePanel() : openPanel();
+      closeBtn.onclick = closePanel;
+      tabs.onclick = e=>{ const t = e.target.closest(".tab"); if(!t) return; const m = t.dataset.msg; addUser(m); replyFor(m); };
+      send.onclick = ()=>{ const v=input.value.trim(); if(!v) return; addUser(v); input.value=''; replyFor(v); };
+      input.onkeydown = e=>{ if(e.key === 'Enter'){ e.preventDefault(); send.click(); } };
+      document.addEventListener("keydown", e=>{ if(e.key === 'Escape' && panel.classList.contains('open')) closePanel(); });
+    })();
+
+    // ========== Doctor Page Toggle & Behavior ==========
+    (function(){
+      const docBtn = document.getElementById('doctorProfileBtn');
+      const docPage = document.getElementById('doctorPage');
+      const docClose = document.getElementById('doctorCloseBtn');
+
+      // Toggle show/hide
+      function openDoc() {
+        docPage.classList.add('show');
+        docPage.setAttribute('aria-hidden','false');
+      }
+      function closeDoc() {
+        docPage.classList.remove('show');
+        docPage.setAttribute('aria-hidden','true');
+      }
+
+      docBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // avoid document click closing immediately
+        docPage.classList.toggle('show');
+        docPage.setAttribute('aria-hidden', docPage.classList.contains('show') ? 'false' : 'true');
+      });
+
+      docClose.addEventListener('click', closeDoc);
+
+      // Click outside to close
+      document.addEventListener('click', (e) => {
+        if (!docPage.contains(e.target) && !docBtn.contains(e.target)) closeDoc();
+      });
+
+      // Prevent clicks inside docPage from closing (stop propagation)
+      docPage.addEventListener('click', (e) => e.stopPropagation());
+    })();
+ 
+  
+    (function(){
+      const docBtn = document.getElementById('doctorProfileBtn');
+
+      // When clicking Dr. Smith, open the full doctor page (same tab)
+      docBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.location.href = 'doctor.html';
+        // If you prefer a new tab, use:
+        // window.open('doctor.html', '_blank');
+      });
+    })();
+  </script>
+</body>
+</html>

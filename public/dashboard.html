@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClinicCloud - Dashboard</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <style>
+    body.dashboard-body {
+        /* This background will override the color set in styles.css */
+        background: 
+            /* Optional: Add a subtle overlay to help readability */
+                        /* === INSERT YOUR IMAGE PATH HERE === */
+            url("../images/clinic.jpg") no-repeat center center fixed; 
+        background-size: cover;
+    }
+    
+    /* Ensure the main content area has a solid background for readability */
+    .main-content {
+      /* Use a solid color to prevent background image from showing through */
+        border-radius: 8px; /* Optional: adds subtle rounding */
+        padding: 20px;
+    }
+    /* ---------- Doctor Info "page" (ENLARGED) ---------- */
+    .doctor-page {
+      position: fixed;
+      left: 20px;                     /* keeps it near left sidebar */
+      bottom: 20px;
+      width: 520px;                   /* larger width to look like page */
+      height: calc(80vh);             /* big height */
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(10,20,30,0.18);
+      padding: 18px;
+      z-index: 1300;
+      display: none;
+      overflow: auto;
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    .doctor-page.show { display: block; animation: slideUp .22s ease; }
+    @keyframes slideUp { from { opacity:0; transform: translateY(10px);} to { opacity:1; transform: translateY(0);} }
+
+    .doctor-page .header-row { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:6px; }
+    .doctor-page h2 { margin:0; color:var(--brand-blue); font-size:20px; }
+    .doctor-page .sub { color:var(--muted); font-size:13px; margin-bottom:12px; }
+
+    .doctor-section { margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid #f1f5f9; }
+    .doctor-section h3 { margin:0 0 8px 0; font-size:16px; color:#0f172a; }
+    .doctor-section p { margin:0 0 6px 0; color:#374151; line-height:1.4; }
+
+    .people-list { display:flex; gap:12px; flex-direction:column; }
+    .person {
+      background:#fbfdff; border:1px solid #eef2f7; padding:10px; border-radius:8px;
+      display:flex; gap:10px; align-items:flex-start;
+    }
+    .avatar {
+      width:44px; height:44px; border-radius:8px; background: linear-gradient(180deg,#e6f0ff,#fff);
+      display:flex; align-items:center; justify-content:center; color:var(--brand-blue); font-weight:700;
+      font-size:18px;
+    }
+    .person .meta { display:flex; flex-direction:column; gap:4px; }
+    .person .meta .name { font-weight:600; color:#0f172a; }
+    .person .meta .role { color:var(--muted); font-size:13px; }
+    .person .meta .extra { color:#475569; font-size:13px; }
+
+    .med-list { display:flex; flex-direction:column; gap:8px; margin-top:6px; }
+    .med-item { padding:10px; border-radius:8px; background:#fff; border:1px solid #eef2f7; }
+    .med-item h4 { margin:0 0 6px 0; font-size:15px; color:#0f172a; }
+    .med-item p { margin:0; color:#374151; font-size:13px; line-height:1.4; }
+
+    .close-page { background:transparent; border:1px solid #e6eef8; padding:6px 10px; border-radius:8px; cursor:pointer; color:var(--brand-blue); }
+
+    /* small screens: scale down */
+    @media (max-width:900px){
+      .doctor-page { left:12px; right:12px; width:auto; height:70vh; }
+    }
+  </style>
+</head>
+<body class="dashboard-body">
+  <!-- ========== Dashboard (unchanged) ========== -->
+  <div class="container">
+    <aside class="sidebar">
+      <div class="logo"><i class="fas fa-clinic-medical"></i><span>ClinicCloud</span></div>
+      <nav>
+        <ul>
+          <li class="active"><a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+          <li><a href="patients.html"><i class="fas fa-user-injured"></i> Patients</a></li>
+          <li><a href="appointments.html"><i class="fas fa-calendar-check"></i> Appointments</a></li>
+          <li><a href="prescriptions.html"><i class="fas fa-prescription-bottle-alt"></i> Prescriptions</a></li>
+        </ul>
+      </nav>
+
+      <!-- Dr. Smith clickable profile (left footer area) -->
+     <div class="user-profile" id="doctorProfileBtn" title="View team & medicines">
+    <ul>
+        <li>
+          
+            <a href="doctor.html" class="profile-link">
+                <i class="fas fa-user-md"></i>
+                <b>Dr. Smith</b>
+            </a>
+        </li>
+        <li>
+            <a href="#" id="logout-btn" class="logout-link">Logout</a>
+        </li>
+    </ul>
+</div>
+</aside>
+    <main class="main-content">
+      <header>
+        <h1>Dashboard</h1>
+        <div class="search-bar">
+          <input type="text" placeholder="Search..." />
+          <button><i class="fas fa-search"></i></button>
+        </div>
+      </header>
+
+      <div class="stats-container">
+        <div class="stat-card">
+          <div class="stat-icon bg-blue"><i class="fas fa-user-injured"></i></div>
+          <div class="stat-info"><h3 id="total-patients">0</h3><p>Total Patients</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon bg-green"><i class="fas fa-calendar-check"></i></div>
+          <div class="stat-info"><h3 id="today-appointments">0</h3><p>Today's Appointments</p></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon bg-orange"><i class="fas fa-prescription-bottle-alt"></i></div>
+          <div class="stat-info"><h3 id="total-prescriptions">0</h3><p>Total Prescriptions</p></div>
+        </div>
+      </div>
+
+      <div class="upcoming-appointments">
+        <h2>Upcoming Appointments</h2>
+        <div class="appointments-list" id="upcoming-appointments-list"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========== Doctor Info "Page" ========== -->
+  
+
+
+  
+
+  <!-- Firebase & app scripts -->
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+
+  
+</body>
+</html>
+
+
